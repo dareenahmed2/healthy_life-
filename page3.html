@@ -86,7 +86,7 @@
 // enforce login
 let storedUser = localStorage.getItem("user");
 if(!storedUser){
-  window.location.href = 'login.html';
+  window.location.href = 'index.html';
 } else {
   try{
     const userObj = JSON.parse(storedUser);
@@ -129,7 +129,7 @@ function openPage(page){
 
 document.getElementById('logoutBtn').addEventListener('click',()=>{
   localStorage.removeItem('user');
-  window.location.href='login.html';
+  window.location.href='index.html';
 });
 
 function closeModal(){

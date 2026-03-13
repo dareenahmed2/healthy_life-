@@ -1,105 +1,131 @@
 // إذا المستخدم محفوظ بالفعل، نبدأ مباشرة
-if(localStorage.getItem("user")){
+if (localStorage.getItem("user")) {
   window.location.href = "home.html";
 }
 
-let mode = 'login'; // or 'register'
+let mode = 'login';
+const nameField = document.getElementById('name');
+const nameHint = document.getElementById('name-hint');
+const nameGreeting = document.getElementById('name-greeting');
+const errorContainer = document.getElementById('error');
+const box = document.querySelector('.login-box');
 
-function login(){
+function setMode(newMode) {
+  mode = newMode;
+  const toggleText = document.getElementById('toggleText');
+  const submitBtn = document.getElementById('submitBtn');
+
+  if (mode === 'register') {
+    nameField.style.display = 'block';
+    nameField.removeAttribute('aria-hidden');
+    nameHint.style.display = 'block';
+    nameHint.innerText = 'Just your first name is enough 😊';
+    submitBtn.innerText = 'Register';
+    toggleText.innerHTML = 'Already have an account? <a href="#" onclick="toggleMode(event)">Login</a>';
+  } else {
+    nameField.style.display = 'none';
+    nameField.setAttribute('aria-hidden', 'true');
+    nameHint.style.display = 'none';
+    submitBtn.innerText = 'Login';
+    toggleText.innerHTML = 'Don\'t have an account? <a href="#" onclick="toggleMode(event)">Sign up</a>';
+  }
+}
+
+function showError(msg) {
+  errorContainer.innerText = msg;
+  errorContainer.style.visibility = 'visible';
+  box.classList.add('shake');
+  setTimeout(() => box.classList.remove('shake'), 300);
+}
+
+function clearError() {
+  errorContainer.style.visibility = 'hidden';
+  errorContainer.innerText = '';
+}
+
+function login() {
+  clearError();
+
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
-  const nameInput = document.getElementById('name').value.trim();
-  const error = document.getElementById('error');
-  const box = document.querySelector('.login-box');
+  const userName = nameField.value.trim();
 
-  if(!email || !password || (mode==='register' && !nameInput)){
+  if (!email || !password || (mode === 'register' && !userName)) {
     showError('Please fill in all required fields 🔥');
     return;
   }
 
-  const stored = JSON.parse(localStorage.getItem('account') || '{}');
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!validEmail.test(email)) {
+    showError('Please enter a valid email address 📧');
+    return;
+  }
 
-  if(mode === 'register'){
-    // register new account with explicit name
-    stored.email = email;
-    stored.password = password;
-    stored.name = nameInput;
-    localStorage.setItem('account', JSON.stringify(stored));
-    localStorage.setItem('user', JSON.stringify({email:stored.email,name:stored.name}));
+  if (password.length < 6) {
+    showError('Password must be at least 6 characters 🔐');
+    return;
+  }
+
+  const accounts = JSON.parse(localStorage.getItem('accounts') || '[]');
+
+  if (mode === 'register') {
+    if (accounts.some(acc => acc.email === email)) {
+      showError('This email is already registered, please login.');
+      return;
+    }
+
+    const newUser = { email, password, name: userName };
+    accounts.push(newUser);
+    localStorage.setItem('accounts', JSON.stringify(accounts));
+    localStorage.setItem('user', JSON.stringify({ email, name: userName }));
     window.location.href = 'home.html';
   } else {
-    // login
-    if(stored.email === email && stored.password === password){
-      localStorage.setItem('user', JSON.stringify({email:stored.email,name:stored.name}));
-      window.location.href = 'home.html';
-    } else {
+    const matched = accounts.find(acc => acc.email === email && acc.password === password);
+    if (!matched) {
       showError('Email or password incorrect ❌');
+      return;
     }
+
+    localStorage.setItem('user', JSON.stringify({ email: matched.email, name: matched.name }));
+    window.location.href = 'home.html';
   }
 }
 
-function showError(msg){
-  const error = document.getElementById('error');
-  const box = document.querySelector('.login-box');
-  error.innerText = msg;
-  error.style.visibility = 'visible';
-  box.classList.add('shake');
-  setTimeout(()=>{ box.classList.remove('shake'); }, 300);
-}
-
-function toggleMode(e){
+function toggleMode(e) {
   e.preventDefault();
-  const toggle = document.getElementById('toggleText');
-  const btn = document.getElementById('submitBtn');
-  const nameHint = document.getElementById('name-hint');
-  const nameField = document.getElementById('name');
-  if(mode === 'login'){
-    mode = 'register';
-    toggle.innerHTML = 'Already have an account? <a href="#" onclick="toggleMode(event)">Login</a>';
-    btn.innerText = 'Register';
-    nameHint.innerText = '';
-    nameField.style.display = 'block';
-  } else {
-    mode = 'login';
-    toggle.innerHTML = 'Don\'t have an account? <a href="#" onclick="toggleMode(event)">Sign up</a>';
-    btn.innerText = 'Login';
-    nameHint.innerText = 'Just your first name is enough 😊';
-    nameField.style.display = 'none';
-  }
+  setMode(mode === 'login' ? 'register' : 'login');
 }
 
-// message rotation stays same
-let messages=[
-  "Welcome to Healthy Life 👋",
-  "Eat Healthy, Stay Happy! 🥗",
-  "Your Health is Your Wealth 💪",
-  "Ready to explore health tips? 🌟",
-  "Start your journey now! 🚀"
+// Default state
+setMode('login');
+
+// message rotation
+const messages = [
+  'Welcome to Healthy Life 👋',
+  'Eat Healthy, Stay Happy! 🥗',
+  'Your Health is Your Wealth 💪',
+  'Ready to explore health tips? 🌟',
+  'Start your journey now! 🚀'
 ];
-let i=0;
-function changeMessage(){
-  document.getElementById("welcome-msg").innerText=messages[i];
-  i=(i+1)%messages.length;
-}
-setInterval(changeMessage,3000);
+let i = 0;
+setInterval(() => {
+  document.getElementById('welcome-msg').innerText = messages[i];
+  i = (i + 1) % messages.length;
+}, 3000);
 
-// hide error when typing
-['email','password','name'].forEach(id=>{
-  document.getElementById(id).addEventListener('input',()=>{
-    document.getElementById('error').style.visibility='hidden';
+// input handlers
+['email', 'password', 'name'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    clearError();
+    if (id === 'name') {
+      nameGreeting.innerText = el.value.trim() ? `Hello, ${el.value.trim()}!` : '';
+    }
   });
 });
 
-// greeting update
-const nameField = document.getElementById('name');
-const nameGreeting = document.getElementById('name-greeting');
-nameField.addEventListener('input', ()=>{
-  const v = nameField.value.trim();
-  nameGreeting.innerText = v ? 'Hello, ' + v + '!' : '';
-});
-
-// footer remains
-const footer=document.createElement('p');
-footer.id='login-footer';
-footer.innerText='Healthy Life © 2026 - Stay Active, Stay Healthy';
+// add footer line
+const footer = document.createElement('p');
+footer.id = 'login-footer';
+footer.innerText = 'Healthy Life © 2026 - Stay Active, Stay Healthy';
 document.querySelector('.login-box').appendChild(footer);

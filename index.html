@@ -14,13 +14,13 @@
     <h1 id="welcome-msg">Welcome to Healthy Life 👋</h1>
     <h2 id="tagline">Start your healthy adventure!</h2>
 
-    <input type="text" id="name" placeholder="Enter your name">
+    <input type="text" id="name" placeholder="Enter your name" style="display:none;" aria-hidden="true">
     <p id="name-greeting"></p>
-    <input type="email" id="email" placeholder="Enter your email">
-    <input type="password" id="password" placeholder="Enter a password">
-    <small id="name-hint">Just your first name is enough 😊</small>
+    <input type="email" id="email" placeholder="Enter your email" autocomplete="email">
+    <input type="password" id="password" placeholder="Enter a password" autocomplete="current-password">
+    <small id="name-hint" style="display:none;">Just your first name is enough 😊</small>
 
-    <button id="submitBtn" onclick="login()">Login / Register</button>
+    <button id="submitBtn" type="button" onclick="login()">Login / Register</button>
     <p id="toggleText">Don't have an account? <a href="#" onclick="toggleMode(event)">Sign up</a></p>
 
     <p id="error"></p>
